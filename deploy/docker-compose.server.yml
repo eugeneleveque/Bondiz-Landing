@@ -1,0 +1,75 @@
+# Copié dans /opt/bondiz/docker-compose.site.yml par le workflow de déploiement.
+# Les images sont construites sur le serveur, depuis son clone /opt/bondiz/src/bondiz-landing.
+# Secrets et adresse publique dans /opt/bondiz/.env.site (--env-file).
+name: bondiz-site
+
+services:
+  # Point d'entrée : /a-propos -> landing React, le reste -> blog Symfony
+  landing:
+    build:
+      context: ./src/bondiz-landing
+      target: production-stage
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:3012:80"
+    depends_on:
+      - blog-nginx
+
+  blog-nginx:
+    build:
+      context: ./src/bondiz-landing/blog
+      dockerfile: docker/nginx/Dockerfile
+    restart: unless-stopped
+    depends_on:
+      - php
+    volumes:
+      - public-data:/app/public
+
+  php:
+    build:
+      context: ./src/bondiz-landing/blog
+      dockerfile: docker/php/Dockerfile
+      target: prod
+    restart: unless-stopped
+    environment:
+      APP_ENV: prod
+      APP_DEBUG: 0
+      APP_SECRET: ${APP_SECRET}
+      # https://bondiz.fr en production, https://preprod.bondiz.fr en préprod
+      DEFAULT_URI: ${DEFAULT_URI}
+      DATABASE_URL: "mysql://${MYSQL_USER}:${MYSQL_PASSWORD}@database:3306/${MYSQL_DATABASE}?serverVersion=11.4.0-MariaDB&charset=utf8mb4"
+      # Strapi via le Nginx du serveur (le nom host.docker.internal tombe sur le site par défaut)
+      STRAPI_URL: http://host.docker.internal
+      MAILER_DSN: null://null
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - public-data:/app/public
+    depends_on:
+      database:
+        condition: service_healthy
+
+  database:
+    image: mariadb:11.4
+    restart: unless-stopped
+    environment:
+      MARIADB_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MARIADB_DATABASE: ${MYSQL_DATABASE}
+      MARIADB_USER: ${MYSQL_USER}
+      MARIADB_PASSWORD: ${MYSQL_PASSWORD}
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    volumes:
+      - mariadb-data:/var/lib/mysql
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+volumes:
+  mariadb-data:
+  public-data:

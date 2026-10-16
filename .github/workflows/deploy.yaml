@@ -1,0 +1,64 @@
+name: Déploiement
+
+# Après une construction réussie : develop → préprod, main → production.
+# Le runner tourne sur le serveur cible (label bondiz-preprod ou bondiz-prod),
+# qui reconstruit les images depuis son propre clone du dépôt.
+on:
+  workflow_run:
+    workflows: ["Build Images and Push Registry"]
+    types: [completed]
+    branches: [main, develop]
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    name: Mise en ligne (${{ (github.event.workflow_run.head_branch || github.ref_name) == 'main' && 'production' || 'préprod' }})
+    if: >-
+      (github.event_name == 'workflow_dispatch' && contains(fromJSON('["main","develop"]'), github.ref_name)) ||
+      (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
+    runs-on: [self-hosted, "${{ (github.event.workflow_run.head_branch || github.ref_name) == 'main' && 'bondiz-prod' || 'bondiz-preprod' }}"]
+    environment: ${{ (github.event.workflow_run.head_branch || github.ref_name) == 'main' && 'production' || 'preprod' }}
+    concurrency:
+      group: deploiement-site-${{ github.event.workflow_run.head_branch || github.ref_name }}
+      cancel-in-progress: false
+
+    env:
+      BRANCHE: ${{ github.event.workflow_run.head_branch || github.ref_name }}
+      COMMIT: ${{ github.event.workflow_run.head_sha || github.sha }}
+      COMPOSE: docker compose --env-file /opt/bondiz/.env.site -f /opt/bondiz/docker-compose.site.yml
+
+    steps:
+      - name: Mise à jour du code
+        working-directory: /opt/bondiz/src/bondiz-landing
+        run: |
+          git fetch origin "$BRANCHE"
+          git reset --hard "$COMMIT"
+          git log --oneline -1
+          cp deploy/docker-compose.server.yml /opt/bondiz/docker-compose.site.yml
+
+      # Construction d'abord : le site reste en ligne pendant les minutes de build.
+      - name: Construction
+        run: $COMPOSE build
+
+      # public/ est partagé par un volume qui garderait l'ancien CSS : on le recrée.
+      # La base MariaDB est dans un autre volume, qui n'est pas touché.
+      - name: Redémarrage
+        run: |
+          $COMPOSE down
+          docker volume rm -f bondiz-site_public-data
+          $COMPOSE up -d
+
+      - name: Vérification
+        run: |
+          sleep 10
+          echec=0
+          for p in / /a-propos /css/style.css /partenaires/connexion; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' -H 'X-Forwarded-Proto: https' "http://127.0.0.1:3012$p" || true)
+            echo "   $p → $code"
+            [ "$code" = "200" ] || echec=1
+          done
+          [ $echec = 0 ] || { $COMPOSE logs --tail 30 php; exit 1; }
+
+      - name: Nettoyage des anciennes images
+        if: success()
+        run: docker image prune -f
