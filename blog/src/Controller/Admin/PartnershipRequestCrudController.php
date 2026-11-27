@@ -30,7 +30,10 @@ class PartnershipRequestCrudController extends AbstractCrudController
         return $crud
             ->setEntityLabelInSingular('Demande de partenariat')
             ->setEntityLabelInPlural('Demandes de partenariat')
-            ->setDefaultSort(['createdAt' => 'DESC']);
+            ->setDefaultSort(['createdAt' => 'DESC'])
+            // Clic sur une ligne : créer le partenaire tant que la demande n'est
+            // pas traitée (l'action est alors affichée), sinon la consulter.
+            ->setDefaultRowAction(['creerPartenaire', Action::DETAIL]);
     }
 
     public function configureActions(Actions $actions): Actions

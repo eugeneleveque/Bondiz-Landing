@@ -45,7 +45,7 @@
 				<ul>
 					{% for demande in demandes %}
 						<li>
-							<a href="{{ path('admin_partnership_request_detail', {entityId: demande.id}) }}">
+							<a href="{{ path('admin_partners_new', {demande: demande.id}) }}">
 								<strong>{{ demande.establishmentName }}</strong>
 								<span>{{ demande.city }} · {{ demande.createdAt|date('d/m/Y') }}</span>
 							</a>

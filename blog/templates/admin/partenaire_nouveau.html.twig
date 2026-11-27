@@ -7,7 +7,10 @@
 	{% if demande %}
 		<div class="alert alert-info">
 			Prérempli depuis la demande de {{ demande.establishmentName }} (activité indiquée : « {{ demande.activityType }} »).
-			Elle sera marquée comme traitée.
+			{% if not demande.handled %}Elle sera marquée comme traitée.{% endif %}
+			{% if demande.phone %}<br>Téléphone : {{ demande.phone }}{% endif %}
+			{% if demande.message %}<br>Message : {{ demande.message|nl2br }}{% endif %}
+			<br><a href="{{ path('admin_partnership_request_detail', {entityId: demande.id}) }}" class="alert-link">Voir la demande</a>
 		</div>
 	{% endif %}
 

@@ -108,4 +108,26 @@ final class PartnerAdminTest extends WebTestCase
         self::assertResponseRedirects();
         self::assertSame(['content' => 'Bienvenue'], $this->strapi->requetes('POST')[0]['body']['data']);
     }
+
+    public function testCliquerSurUneDemandeATraiterOuvreLaCreation(): void
+    {
+        $demande = static fn (string $nom) => (new PartnershipRequest())
+            ->setEstablishmentName($nom)->setActivityType('Bar')->setCity('Angers')
+            ->setContactName('Léa Martin')->setEmail('bar@test.fr');
+        $aTraiter = $demande('À traiter');
+        $traitee = $demande('Traitée')->setHandled(true);
+        $this->em->persist($aTraiter);
+        $this->em->persist($traitee);
+        $this->em->flush();
+
+        $crawler = $this->client->request('GET', '/admin/partnership-request');
+        $lien = static fn (int $id) => (string) $crawler->filter('tr[data-id="'.$id.'"]')->attr('data-default-action-url');
+
+        self::assertStringContainsString('/admin/partenaires/nouveau?demande='.$aTraiter->getId(), $lien($aTraiter->getId()));
+        self::assertStringEndsWith('/admin/partnership-request/'.$traitee->getId(), $lien($traitee->getId()));
+
+        $this->client->request('GET', '/admin');
+        self::assertSelectorExists('.bz-liste a[href$="/admin/partenaires/nouveau?demande='.$aTraiter->getId().'"]');
+    }
 }
+
