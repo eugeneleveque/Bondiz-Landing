@@ -3,6 +3,8 @@
 namespace App\Partner;
 
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
+use Symfony\Component\Mime\Part\DataPart;
+use Symfony\Component\Mime\Part\Multipart\FormDataPart;
 use Symfony\Contracts\HttpClient\Exception\DecodingExceptionInterface;
 use Symfony\Contracts\HttpClient\Exception\ExceptionInterface;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
@@ -72,6 +74,26 @@ class PartnerAdminApi
     public function reply(string $documentId, string $content): void
     {
         $this->request('POST', $this->messagesPath($documentId), ['json' => ['data' => ['content' => $content]]]);
+    }
+
+    /**
+     * Envoie une image d'article à Strapi (bucket Supabase en production)
+     * et renvoie son adresse, telle que Strapi la donne.
+     */
+    public function uploadMedia(string $path, string $filename, string $alternativeText): string
+    {
+        $form = new FormDataPart([
+            'file' => DataPart::fromPath($path, $filename),
+            'alternativeText' => $alternativeText,
+        ]);
+
+        $media = $this->request('POST', '/api/partner-admin/media', [
+            'headers' => $form->getPreparedHeaders()->toArray(),
+            'body' => $form->bodyToIterable(),
+            'timeout' => 60,
+        ]);
+
+        return (string) ($media['url'] ?? throw new PartnerApiException('L’API n’a pas renvoyé l’adresse de l’image.', 502));
     }
 
     private function messagesPath(string $documentId): string
