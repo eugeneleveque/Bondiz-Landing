@@ -2161,3 +2161,119 @@ button.bz-discussion__envoyer {
         font-size: var(--bz-taille-mini, 0.75rem);
     }
 }
+
+/* ─── Saisie des horaires (un jour par ligne) ─────────────────────────── */
+
+.bz-saisie-horaires__aide {
+    margin: 0 0 8px;
+    font-size: var(--bz-taille-petite);
+    color: #6b6b6b;
+}
+
+.bz-saisie-horaires__copier {
+    margin-bottom: 12px;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+}
+
+.bz-horaire {
+    display: grid;
+    grid-template-columns: 110px 100px 1fr;
+    align-items: center;
+    gap: 8px 16px;
+    padding: 14px 0;
+    border-top: 1px solid var(--bz-espace-trait);
+}
+
+.bz-horaire__jour {
+    font-weight: var(--bz-graisse-grasse);
+}
+
+.bz-horaire__ferme {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+}
+
+.bz-horaire__ferme input {
+    width: 18px;
+    height: 18px;
+    accent-color: var(--bz-violet);
+}
+
+.bz-horaire__creneaux {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 20px;
+}
+
+.bz-horaire__creneau {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.bz-horaire__creneau[hidden],
+.bz-horaire__ajouter[hidden] {
+    display: none;
+}
+
+.bz-horaire__creneau input {
+    width: 110px;
+    padding: 8px 10px;
+    border: 2px solid transparent;
+    border-radius: 10px;
+    background: var(--bz-champ-fond);
+    font: inherit;
+}
+
+.bz-horaire__creneau input:focus {
+    outline: none;
+    border-color: var(--bz-violet);
+}
+
+.bz-horaire__ajouter,
+.bz-horaire__retirer {
+    border: 0;
+    background: none;
+    color: var(--bz-violet);
+    font: inherit;
+    font-weight: var(--bz-graisse-demi);
+    cursor: pointer;
+}
+
+.bz-horaire__retirer {
+    font-size: 1.25rem;
+    line-height: 1;
+}
+
+.bz-horaire--ferme .bz-horaire__creneaux {
+    display: none;
+}
+
+.bz-horaire .partner-field-error,
+.bz-horaire__ancien {
+    grid-column: 2 / -1;
+    margin: 0;
+}
+
+.bz-horaire__ancien {
+    font-size: var(--bz-taille-petite);
+    color: #6b6b6b;
+}
+
+@media (max-width: 640px) {
+    .bz-horaire {
+        grid-template-columns: 1fr auto;
+    }
+
+    .bz-horaire__creneaux,
+    .bz-horaire .partner-field-error,
+    .bz-horaire__ancien {
+        grid-column: 1 / -1;
+    }
+}
