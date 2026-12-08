@@ -32,11 +32,48 @@
 
 			<fieldset class="bz-saisie-horaires" id="horaires">
 				<legend>Horaires d’ouverture</legend>
-				<div class="partner-grid">
-					{% for cle, jour in jours %}
-						{{ form_row(attribute(form, cle)) }}
-					{% endfor %}
-				</div>
+				<p class="bz-saisie-horaires__aide">Indiquez vos créneaux, ou cochez « Fermé ». Une coupure le midi ? Ajoutez un second créneau.</p>
+				<button type="button" class="bz-lien-action bz-saisie-horaires__copier" data-horaires-copier>Appliquer les horaires du lundi à tous les jours</button>
+
+				{% for cle, jour in jours %}
+					{% set ferme = attribute(form, cle ~ '_ferme') %}
+					{% set ancien = attribute(form, cle ~ '_ancien') %}
+					{% set debut2 = attribute(form, cle ~ '_debut2') %}
+					{% set fin2 = attribute(form, cle ~ '_fin2') %}
+					{% set avec_coupure = debut2.vars.value or fin2.vars.value or debut2.vars.errors|length or fin2.vars.errors|length %}
+					<div class="bz-horaire{{ ferme.vars.checked ? ' bz-horaire--ferme' }}" data-horaire>
+						<span class="bz-horaire__jour">{{ jour }}</span>
+
+						<label class="bz-horaire__ferme">
+							{{ form_widget(ferme, {attr: {'data-horaire-ferme': ''}}) }}
+							Fermé
+						</label>
+
+						<div class="bz-horaire__creneaux">
+							{% for i in 1..2 %}
+								{% set debut = attribute(form, cle ~ '_debut' ~ i) %}
+								{% set fin = attribute(form, cle ~ '_fin' ~ i) %}
+								<div class="bz-horaire__creneau"{{ i == 2 ? ' data-horaire-coupure' }}{{ i == 2 and not avec_coupure ? ' hidden' }}>
+									{{ form_widget(debut, {attr: {'aria-label': jour ~ ' : ouverture' ~ (i == 2 ? ' (2e créneau)'), 'data-horaire-heure': ''}}) }}
+									<span aria-hidden="true">–</span>
+									{{ form_widget(fin, {attr: {'aria-label': jour ~ ' : fermeture' ~ (i == 2 ? ' (2e créneau)'), 'data-horaire-heure': ''}}) }}
+									{% if i == 2 %}
+										<button type="button" class="bz-horaire__retirer" data-horaire-retirer aria-label="Retirer le second créneau du {{ jour|lower }}">×</button>
+									{% endif %}
+								</div>
+							{% endfor %}
+							<button type="button" class="bz-horaire__ajouter" data-horaire-ajouter{{ avec_coupure ? ' hidden' }}>+ Ajouter un créneau</button>
+						</div>
+
+						{% for i in 1..2 %}
+							{{ form_errors(attribute(form, cle ~ '_fin' ~ i)) }}
+						{% endfor %}
+						{% if ancien.vars.value %}
+							<p class="bz-horaire__ancien">Saisie actuelle : « {{ ancien.vars.value }} ». Remplissez les créneaux pour la remplacer.</p>
+						{% endif %}
+						{{ form_widget(ancien) }}
+					</div>
+				{% endfor %}
 			</fieldset>
 
 			<div class="partner-form-actions">
@@ -45,4 +82,45 @@
 			</div>
 		{{ form_end(form) }}
 	</div>
+
+	<script>
+		// Horaires : masque les créneaux d'un jour fermé, gère le second créneau
+		// et recopie le lundi sur les autres jours.
+		(() => {
+			const jours = [...document.querySelectorAll('[data-horaire]')];
+			const majFerme = (jour) => {
+				const ferme = jour.querySelector('[data-horaire-ferme]').checked;
+				jour.classList.toggle('bz-horaire--ferme', ferme);
+			};
+			const afficherCoupure = (jour, visible) => {
+				jour.querySelector('[data-horaire-coupure]').hidden = !visible;
+				jour.querySelector('[data-horaire-ajouter]').hidden = visible;
+			};
+
+			jours.forEach((jour) => {
+				jour.querySelector('[data-horaire-ferme]').addEventListener('change', () => majFerme(jour));
+				jour.querySelector('[data-horaire-ajouter]').addEventListener('click', () => {
+					afficherCoupure(jour, true);
+					jour.querySelector('[data-horaire-coupure] input').focus();
+				});
+				jour.querySelector('[data-horaire-retirer]').addEventListener('click', () => {
+					jour.querySelectorAll('[data-horaire-coupure] input').forEach((champ) => { champ.value = ''; });
+					afficherCoupure(jour, false);
+				});
+			});
+
+			document.querySelector('[data-horaires-copier]')?.addEventListener('click', () => {
+				const [lundi, ...autres] = jours;
+				const heures = [...lundi.querySelectorAll('[data-horaire-heure]')].map((champ) => champ.value);
+				const ferme = lundi.querySelector('[data-horaire-ferme]').checked;
+				const coupure = !lundi.querySelector('[data-horaire-coupure]').hidden;
+				autres.forEach((jour) => {
+					jour.querySelectorAll('[data-horaire-heure]').forEach((champ, i) => { champ.value = heures[i]; });
+					jour.querySelector('[data-horaire-ferme]').checked = ferme;
+					afficherCoupure(jour, coupure);
+					majFerme(jour);
+				});
+			});
+		})();
+	</script>
 {% endblock %}
