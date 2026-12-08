@@ -85,4 +85,49 @@ final class PartnerAdminTest extends WebTestCase
         self::assertResponseIsSuccessful();
         self::assertSelectorTextContains('.alert-danger', 'BLOG_API_SECRET');
     }
+
+    public function testMessagerieEtReponse(): void
+    {
+        $message = ['content' => 'Bonjour l’équipe', 'fromTeam' => false, 'createdAt' => '2026-11-27T10:00:00.000Z'];
+        $this->strapi->reponses['GET /api/partner-admin/conversations'] = self::json(['data' => [
+            ['documentId' => 'p1', 'name' => 'Le Bar Test', 'lastMessage' => $message, 'unread' => 1],
+        ]]);
+        $this->strapi->reponses['GET /api/partner-admin/partners/p1/messages'] = self::json(['data' => [
+            'partner' => ['documentId' => 'p1', 'name' => 'Le Bar Test', 'email' => 'bar@test.fr'],
+            'messages' => [$message],
+        ]]);
+        $this->strapi->reponses['POST /api/partner-admin/partners/p1/messages'] = self::json(['data' => []], 201);
+
+        $this->client->request('GET', '/admin/partenaires/messages');
+        self::assertSelectorTextContains('table', 'Bonjour l’équipe');
+
+        $crawler = $this->client->request('GET', '/admin/partenaires/p1/messages');
+        self::assertResponseIsSuccessful();
+        $this->client->submit($crawler->selectButton('Envoyer')->form(['message' => 'Bienvenue']));
+
+        self::assertResponseRedirects();
+        self::assertSame(['content' => 'Bienvenue'], $this->strapi->requetes('POST')[0]['body']['data']);
+    }
+
+    public function testCliquerSurUneDemandeATraiterOuvreLaCreation(): void
+    {
+        $demande = static fn (string $nom) => (new PartnershipRequest())
+            ->setEstablishmentName($nom)->setActivityType('Bar')->setCity('Angers')
+            ->setContactName('Léa Martin')->setEmail('bar@test.fr');
+        $aTraiter = $demande('À traiter');
+        $traitee = $demande('Traitée')->setHandled(true);
+        $this->em->persist($aTraiter);
+        $this->em->persist($traitee);
+        $this->em->flush();
+
+        $crawler = $this->client->request('GET', '/admin/partnership-request');
+        $lien = static fn (int $id) => (string) $crawler->filter('tr[data-id="'.$id.'"]')->attr('data-default-action-url');
+
+        self::assertStringContainsString('/admin/partenaires/nouveau?demande='.$aTraiter->getId(), $lien($aTraiter->getId()));
+        self::assertStringEndsWith('/admin/partnership-request/'.$traitee->getId(), $lien($traitee->getId()));
+
+        $this->client->request('GET', '/admin');
+        self::assertSelectorExists('.bz-liste a[href$="/admin/partenaires/nouveau?demande='.$aTraiter->getId().'"]');
+    }
 }
+
