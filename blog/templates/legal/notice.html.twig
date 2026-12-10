@@ -4,39 +4,104 @@
 {% block legal_title %}MENTIONS{% endblock %}
 {% block legal_title_fort %}LÉGALES{% endblock %}
 
+{% block legal_intro %}
+	<p class="bz-legal__intro">Bondiz est un projet étudiant conçu dans le cadre du MBA My Digital Start-up de MyDigitalSchool Angers (promotion 2026-2027). Les présentes mentions s'appliquent au site bondiz.fr et à l'application mobile Bondiz (ensemble, le «&nbsp;Service&nbsp;»).</p>
+{% endblock %}
+
 {% block legal_content %}
 	<section class="bz-legal__carte">
-		<h2>Éditeur du site</h2>
-		<p>Le présent site est édité dans le cadre du projet étudiant Bondiz, une application en cours de développement dont l’objectif est de faciliter les rencontres et les activités partagées, en commençant par la ville d’Angers. À ce jour, Bondiz est un projet étudiant qui ne dispose pas de structure juridique propre.</p>
-		<p>
-			<strong>Adresse</strong> : Rue Georges Mandel, 49000 Angers<br>
-			<strong>Contact</strong> : <a href="mailto:contact@bondiz.fr">contact@bondiz.fr</a>
-		</p>
+		<h2>1. Éditeur du Service</h2>
+		<div class="bz-legal__tableau bz-legal__tableau--compact">
+			<table>
+				<thead>
+					<tr><th scope="col">Information</th><th scope="col">Valeur</th></tr>
+				</thead>
+				<tbody>
+					<tr><td data-label="Information">Nom du projet</td><td data-label="Valeur">Bondiz</td></tr>
+					<tr><td data-label="Information">Statut de l'éditeur</td><td data-label="Valeur">Projet étudiant sans personnalité juridique</td></tr>
+					<tr><td data-label="Information">Membres de l'équipe</td><td data-label="Valeur">Alicia Smiti, Eugene Leveque, Robin Benitah, Naouel Dridri, Elise Prévost, Keyrhan Garnier, Etienne Blain, Benjamin Vaique</td></tr>
+					<tr><td data-label="Information">Adresse</td><td data-label="Valeur">MyDigitalSchool Angers<br>12 rue Georges Mandel, 49000 Angers</td></tr>
+					<tr><td data-label="Information">E-mail</td><td data-label="Valeur"><a href="mailto:contact@bondiz.fr">contact@bondiz.fr</a></td></tr>
+					<tr><td data-label="Information">SIREN / RCS / TVA</td><td data-label="Valeur">Non applicable (projet étudiant)</td></tr>
+				</tbody>
+			</table>
+		</div>
 	</section>
 
 	<section class="bz-legal__carte">
-		<h2>Responsable de la publication</h2>
-		<p>Alicia SMITI, responsable Marketing Digital au sein du projet étudiant Bondiz.</p>
+		<h2>2. Directeur de la publication</h2>
+		<p>Etienne Blain, en qualité de chef de projet Data. Contact&nbsp;: <a href="mailto:contact@bondiz.fr">contact@bondiz.fr</a>.</p>
 	</section>
 
 	<section class="bz-legal__carte">
-		<h2>Hébergement</h2>
-		<p>Le site est hébergé sur un serveur de l’établissement d’enseignement qui accueille le projet Bondiz, rue Georges Mandel, 49000 Angers.</p>
-		<p>Les données de l’application et de l’espace partenaire (comptes partenaires, activités, images) sont stockées par Supabase, sur des serveurs situés en Irlande (Union européenne).</p>
+		<h2>3. Hébergement et prestataires techniques</h2>
+		<p>Le Service repose sur plusieurs prestataires. La première ligne indique l'hébergeur au sens de la loi pour la confiance dans l'économie numérique (LCEN)&nbsp;; les autres traitent des données pour le compte de Bondiz.</p>
+		<div class="bz-legal__tableau bz-legal__tableau--compact">
+			<table>
+				<thead>
+					<tr><th scope="col">Rôle</th><th scope="col">Prestataire</th><th scope="col">Coordonnées</th><th scope="col">Localisation des données</th></tr>
+				</thead>
+				<tbody>
+					<tr>
+						<td data-label="Rôle">Hébergeur : serveur du site, de l'application web et de l'API</td>
+						<td data-label="Prestataire">ESPL – École Supérieure des Pays de Loire, SAS (enseigne MyDigitalSchool Angers)</td>
+						<td data-label="Coordonnées">Siège : 19 rue Le Nôtre, 49000 Angers — SIREN 443 444 724 — 02 52 21 00 38 — <a href="mailto:angers@mydigitalschool.com">angers@mydigitalschool.com</a></td>
+						<td data-label="Localisation">France (Angers)</td>
+					</tr>
+					<tr>
+						<td data-label="Rôle">Base de données et stockage des images</td>
+						<td data-label="Prestataire">Supabase Pte. Ltd. (groupe Supabase, Inc.)</td>
+						<td data-label="Coordonnées">65 Chulia Street #38-02/03, OCBC Centre, Singapour 049513 — <a href="mailto:legal@supabase.io">legal@supabase.io</a></td>
+						<td data-label="Localisation">Union européenne (Irlande, région eu-west-1)</td>
+					</tr>
+					<tr>
+						<td data-label="Rôle">Envoi des e-mails (contact, confirmations, mot de passe oublié)</td>
+						<td data-label="Prestataire">OVH SAS</td>
+						<td data-label="Coordonnées">2 rue Kellermann, 59100 Roubaix, France</td>
+						<td data-label="Localisation">France</td>
+					</tr>
+					<tr>
+						<td data-label="Rôle">Mesure d'audience</td>
+						<td data-label="Prestataire">Matomo On-Premise, auto-hébergé</td>
+						<td data-label="Coordonnées">Même hébergeur que le serveur du Service. Aucune donnée n'est transmise à l'éditeur du logiciel.</td>
+						<td data-label="Localisation">France (Angers)</td>
+					</tr>
+					<tr>
+						<td data-label="Rôle">Distribution de l'application</td>
+						<td data-label="Prestataire">Apple Distribution International Ltd.&nbsp;; Google Ireland Ltd.</td>
+						<td data-label="Coordonnées">Apple : Hollyhill Industrial Estate, Hollyhill, Cork, Irlande. Google : Gordon House, Barrow Street, Dublin 4, Irlande</td>
+						<td data-label="Localisation">Union européenne / États-Unis</td>
+					</tr>
+				</tbody>
+			</table>
+		</div>
 	</section>
 
 	<section class="bz-legal__carte">
-		<h2>Propriété intellectuelle</h2>
-		<p>L'ensemble des contenus du site (textes, logo, images, graphismes) est la propriété de Bondiz, sauf mention contraire. Toute reproduction, représentation ou diffusion, totale ou partielle, sans autorisation préalable est interdite.</p>
+		<h2>4. Contact</h2>
+		<p>Pour toute question sur le Service ou sur vos données personnelles&nbsp;: <a href="mailto:contact@bondiz.fr">contact@bondiz.fr</a>. Le traitement de vos données est détaillé dans notre <a href="{{ path('app_privacy') }}">politique de confidentialité</a>, et l'usage des cookies dans notre <a href="{{ path('app_cookies') }}">politique de gestion des cookies</a>.</p>
 	</section>
 
 	<section class="bz-legal__carte">
-		<h2>Responsabilité</h2>
-		<p>Bondiz s'efforce de fournir des informations exactes et à jour, mais ne peut garantir l'absence d'erreurs. Le projet étant en phase de développement, les fonctionnalités et informations présentées peuvent évoluer. Les liens vers des sites tiers sont fournis à titre informatif et n'engagent pas la responsabilité de Bondiz.</p>
+		<h2>5. Propriété intellectuelle</h2>
+		<p>Le nom Bondiz, le logo, la mascotte fantôme, la charte graphique, les textes et le code du Service appartiennent à l'équipe Bondiz. Toute reproduction ou adaptation sans autorisation écrite est interdite.</p>
+		<p>Les contenus publiés par les utilisateurs (photos, textes de profil, messages, avis) restent leur propriété. En les publiant, l'utilisateur accorde à Bondiz le droit de les afficher dans le Service, pour la seule durée de son compte.</p>
+		<p>Illustrations et mascotte&nbsp;: Elise Prévost.</p>
 	</section>
 
 	<section class="bz-legal__carte">
-		<h2>Données personnelles</h2>
-		<p>Le traitement de vos données personnelles est détaillé dans notre <a href="{{ path('app_privacy') }}">politique de confidentialité</a>, et l'usage des cookies dans notre <a href="{{ path('app_cookies') }}">politique de gestion des cookies</a>.</p>
+		<h2>6. Signaler un contenu ou un comportement</h2>
+		<p>Bondiz héberge des contenus publiés par ses utilisateurs. Tout contenu ou comportement illicite ou contraire aux règles de la communauté peut être signalé par e-mail à <a href="mailto:contact@bondiz.fr">contact@bondiz.fr</a>, en indiquant le contenu concerné, l'endroit où il se trouve et le motif du signalement.</p>
+		<p>Chaque signalement est examiné par une personne de l'équipe, et son auteur est informé de la suite donnée. En cas de danger immédiat lors d'une rencontre, appelez le 17 (police) ou le 112.</p>
+	</section>
+
+	<section class="bz-legal__carte">
+		<h2>7. Responsabilité</h2>
+		<p>Bondiz met en relation des utilisateurs et des lieux partenaires. Les activités se déroulent sous la responsabilité des partenaires qui les organisent. Bondiz s'efforce d'assurer la disponibilité et la sécurité du Service, mais ne peut garantir une absence totale d'interruption ou d'erreur. Les liens vers des sites tiers sont fournis à titre informatif et n'engagent pas la responsabilité de Bondiz.</p>
+	</section>
+
+	<section class="bz-legal__carte">
+		<h2>8. Droit applicable</h2>
+		<p>Les présentes mentions sont régies par le droit français.</p>
 	</section>
 {% endblock %}
