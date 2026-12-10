@@ -51,7 +51,7 @@ test('le lien « Politique de confidentialité » du bandeau mène à la page', 
 });
 
 test('« Gérer mes cookies » sur la page Cookies rouvre le panneau', async ({ page, context, baseURL }) => {
-  await context.addCookies([{ name: 'bondiz_tarteaucitron', value: '!gtag=false', url: baseURL! }]);
+  await context.addCookies([{ name: 'bondiz_tarteaucitron', value: '!matomobondiz=false', url: baseURL! }]);
   await page.goto('/cookies');
   await attendreBandeauCookies(page);
   await page.getByRole('link', { name: 'Gérer mes cookies' }).click();
@@ -61,7 +61,7 @@ test('« Gérer mes cookies » sur la page Cookies rouvre le panneau', async ({ 
 test('rien n’est envoyé à Google Analytics ni à Matomo avant l’accord du visiteur', async ({ page }) => {
   const versGoogle: string[] = [];
   page.on('request', (requete) => {
-    if (/googletagmanager\.com|google-analytics\.com|82\.165\.188\.233/.test(requete.url())) versGoogle.push(requete.url());
+    if (/googletagmanager\.com|google-analytics\.com|matomo\.bondiz\.fr/.test(requete.url())) versGoogle.push(requete.url());
   });
 
   await page.goto('/');
@@ -95,7 +95,7 @@ test('Google Analytics reste désactivé, même après « Tout accepter »', asy
 test('Matomo se charge une fois les cookies acceptés', async ({ page }) => {
   await page.goto('/');
   await attendreBandeauCookies(page);
-  const chargement = page.waitForRequest(/82\.165\.188\.233:8081\/matomo\.js/);
+  const chargement = page.waitForRequest(/matomo\.bondiz\.fr\/matomo\.js/);
   await page.locator('#tarteaucitronPersonalize2').click();
   await chargement;
 });

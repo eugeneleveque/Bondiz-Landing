@@ -127,7 +127,7 @@ test('« + Nouvelle activité », puis « Annuler » et « ← Mes activités »
 test('parcours complet : créer, modifier, supprimer une activité puis se déconnecter', async ({ browser, baseURL }, testInfo) => {
   const contexte = await browser.newContext({ ...testInfo.project.use, storageState: { cookies: [], origins: [] } });
   // Choix de cookies déjà fait : sur mobile, le bandeau recouvrirait les boutons.
-  await contexte.addCookies([{ name: 'bondiz_tarteaucitron', value: '!gtag=false', url: baseURL! }]);
+  await contexte.addCookies([{ name: 'bondiz_tarteaucitron', value: '!matomobondiz=false', url: baseURL! }]);
   const page = await contexte.newPage();
   await seConnecter(page);
 

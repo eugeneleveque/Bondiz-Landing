@@ -25,7 +25,7 @@ test.describe.configure({ mode: 'default' });
 
 test.beforeAll(async ({ browser, baseURL }) => {
   const contexte = await browser.newContext({ baseURL });
-  await contexte.addCookies([{ name: 'bondiz_tarteaucitron', value: '!gtag=false', url: baseURL! }]);
+  await contexte.addCookies([{ name: 'bondiz_tarteaucitron', value: '!matomobondiz=false', url: baseURL! }]);
   const page = await contexte.newPage();
   const origine = new URL(baseURL!).origin;
 
