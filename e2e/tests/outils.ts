@@ -25,7 +25,7 @@ export const PAGES_PUBLIQUES = [
 export const test = base.extend<{ sansBandeauCookies: void }>({
   sansBandeauCookies: [
     async ({ context, baseURL }, use) => {
-      await context.addCookies([{ name: 'bondiz_tarteaucitron', value: '!gtag=false', url: baseURL! }]);
+      await context.addCookies([{ name: 'bondiz_tarteaucitron', value: '!matomobondiz=false', url: baseURL! }]);
       await use();
     },
     { auto: true },
