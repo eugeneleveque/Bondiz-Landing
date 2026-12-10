@@ -6,6 +6,7 @@ use App\Entity\Post;
 use App\Partner\PartnerAdminApi;
 use App\Partner\PartnerApiException;
 use App\Partner\StrapiMedia;
+use EasyCorp\Bundle\EasyAdminBundle\Config\Assets;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Crud;
 use EasyCorp\Bundle\EasyAdminBundle\Config\KeyValueStore;
 use EasyCorp\Bundle\EasyAdminBundle\Context\AdminContext;
@@ -61,6 +62,8 @@ class PostCrudController extends AbstractCrudController
             // Envoyée à Strapi (bucket Supabase en production) : l'article garde son adresse.
             Field::new('imageFile', 'Image')
                 ->onlyOnForms()
+                // Zone de dépôt (glisser-déposer ou clic), voir public/js/admin-image.js.
+                ->addCssClass('bz-depot-image')
                 ->setFormType(FileType::class)
                 ->setFormTypeOptions([
                     'mapped' => false,
@@ -76,15 +79,24 @@ class PostCrudController extends AbstractCrudController
                         ),
                     ],
                 ])
-                ->setHelp('JPEG, PNG ou WebP, 5 Mo maximum.'.($actuelle
+                ->setHelp('Glissez une image dans la zone ou cliquez pour en choisir une. JPEG, PNG ou WebP, 5 Mo maximum.'.($actuelle
                     ? \sprintf('<br>Image actuelle (gardée si aucun fichier n’est choisi) :<br><img src="%s" alt="" style="max-width:240px;margin-top:6px;border-radius:8px">', htmlspecialchars($actuelle, \ENT_QUOTES))
                     : '')),
             // En liste : adresse complète (Strapi / Supabase) ou ancien chemin local.
             ImageField::new('image', 'Image')->hideOnForm()->setSortable(false),
-            AssociationField::new('category', 'Catégorie'),
+            // Liste déroulante classique : le widget de recherche se refermait tout
+            // seul sur téléphone (le clavier qui s'ouvre fait perdre le focus).
+            AssociationField::new('category', 'Catégorie')->renderAsNativeWidget(),
             IntegerField::new('readTime', 'Temps de lecture (min)'),
             BooleanField::new('isFeatured', 'À la une'),
         ];
+    }
+
+    public function configureAssets(Assets $assets): Assets
+    {
+        return $assets
+            ->addCssFile('css/admin-image.css')
+            ->addJsFile('js/admin-image.js');
     }
 
     public function createNewFormBuilder(EntityDto $entityDto, KeyValueStore $formOptions, AdminContext $context): FormBuilderInterface

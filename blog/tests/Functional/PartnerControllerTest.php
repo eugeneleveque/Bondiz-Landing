@@ -299,7 +299,10 @@ final class PartnerControllerTest extends WebTestCase
 
         $crawler = $this->client->request('GET', '/partenaires/etablissement/modifier');
         self::assertResponseIsSuccessful();
-        $this->client->submit($crawler->selectButton('Enregistrer')->form(['establishment[monday]' => 'Fermé']));
+        // Horaires par créneaux : le lundi passe en « Fermé ».
+        $formulaire = $crawler->selectButton('Enregistrer')->form();
+        $formulaire['establishment[monday_ferme]']->tick();
+        $this->client->submit($formulaire);
 
         self::assertResponseRedirects('/partenaires/etablissement');
         $envoi = $this->strapi->requetes('PUT')[0]['body']['data'];
