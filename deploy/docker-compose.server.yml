@@ -34,13 +34,23 @@ services:
     environment:
       APP_ENV: prod
       APP_DEBUG: 0
-      APP_SECRET: ${APP_SECRET}
+      # Les variables en ${VAR:?} sont obligatoires : sans elles, le déploiement
+      # échoue avant de toucher aux conteneurs, au lieu de casser le site.
+      APP_SECRET: ${APP_SECRET:?absent de .env.site}
       # https://bondiz.fr en production, https://preprod.bondiz.fr en préprod
-      DEFAULT_URI: ${DEFAULT_URI}
+      DEFAULT_URI: ${DEFAULT_URI:?absent de .env.site}
       DATABASE_URL: "mysql://${MYSQL_USER}:${MYSQL_PASSWORD}@database:3306/${MYSQL_DATABASE}?serverVersion=11.4.0-MariaDB&charset=utf8mb4"
+      # Déchiffre MAILER_DSN (secret Symfony versionné dans blog/config/secrets/prod).
+      # Ne jamais définir MAILER_DSN ici : une valeur locale écraserait le secret.
+      SYMFONY_DECRYPTION_SECRET: ${SYMFONY_DECRYPTION_SECRET:?absent de .env.site}
+      CONTACT_EMAIL: ${CONTACT_EMAIL:-contact@bondiz.fr}
+      MAILER_FROM_NAME: ${MAILER_FROM_NAME:-Support Bondiz}
       # Strapi via le Nginx du serveur (le nom host.docker.internal tombe sur le site par défaut)
       STRAPI_URL: http://host.docker.internal
-      MAILER_DSN: null://null
+      # Adresse de Strapi vue par le navigateur (photos) : https://app.bondiz.fr en production
+      STRAPI_PUBLIC_URL: ${STRAPI_PUBLIC_URL:?absent de .env.site}
+      # Secret partagé avec Strapi (même valeur que dans /opt/bondiz/.env)
+      BLOG_API_SECRET: ${BLOG_API_SECRET:?absent de .env.site}
     extra_hosts:
       - "host.docker.internal:host-gateway"
     volumes:

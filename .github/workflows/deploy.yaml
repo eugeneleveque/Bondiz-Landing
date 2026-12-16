@@ -34,7 +34,16 @@ jobs:
           git fetch origin "$BRANCHE"
           git reset --hard "$COMMIT"
           git log --oneline -1
-          cp deploy/docker-compose.server.yml /opt/bondiz/docker-compose.site.yml
+
+      # Le nouveau fichier compose n'est mis en place que s'il est valide avec
+      # .env.site (variables obligatoires présentes). L'ancien est gardé à côté.
+      - name: Fichier compose
+        working-directory: /opt/bondiz
+        run: |
+          cp src/bondiz-landing/deploy/docker-compose.server.yml docker-compose.site.yml.nouveau
+          docker compose --env-file .env.site -f docker-compose.site.yml.nouveau config --quiet
+          [ -f docker-compose.site.yml ] && cp -p docker-compose.site.yml docker-compose.site.yml.precedent
+          mv docker-compose.site.yml.nouveau docker-compose.site.yml
 
       # Construction d'abord : le site reste en ligne pendant les minutes de build.
       - name: Construction
