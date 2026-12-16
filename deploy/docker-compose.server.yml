@@ -1,0 +1,85 @@
+# Copié dans /opt/bondiz/docker-compose.site.yml par le workflow de déploiement.
+# Les images sont construites sur le serveur, depuis son clone /opt/bondiz/src/bondiz-landing.
+# Secrets et adresse publique dans /opt/bondiz/.env.site (--env-file).
+name: bondiz-site
+
+services:
+  # Point d'entrée : /a-propos -> landing React, le reste -> blog Symfony
+  landing:
+    build:
+      context: ./src/bondiz-landing
+      target: production-stage
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:3012:80"
+    depends_on:
+      - blog-nginx
+
+  blog-nginx:
+    build:
+      context: ./src/bondiz-landing/blog
+      dockerfile: docker/nginx/Dockerfile
+    restart: unless-stopped
+    depends_on:
+      - php
+    volumes:
+      - public-data:/app/public
+
+  php:
+    build:
+      context: ./src/bondiz-landing/blog
+      dockerfile: docker/php/Dockerfile
+      target: prod
+    restart: unless-stopped
+    environment:
+      APP_ENV: prod
+      APP_DEBUG: 0
+      # Les variables en ${VAR:?} sont obligatoires : sans elles, le déploiement
+      # échoue avant de toucher aux conteneurs, au lieu de casser le site.
+      APP_SECRET: ${APP_SECRET:?absent de .env.site}
+      # https://bondiz.fr en production, https://preprod.bondiz.fr en préprod
+      DEFAULT_URI: ${DEFAULT_URI:?absent de .env.site}
+      DATABASE_URL: "mysql://${MYSQL_USER}:${MYSQL_PASSWORD}@database:3306/${MYSQL_DATABASE}?serverVersion=11.4.0-MariaDB&charset=utf8mb4"
+      # Déchiffre MAILER_DSN (secret Symfony versionné dans blog/config/secrets/prod).
+      # Ne jamais définir MAILER_DSN ici : une valeur locale écraserait le secret.
+      SYMFONY_DECRYPTION_SECRET: ${SYMFONY_DECRYPTION_SECRET:?absent de .env.site}
+      CONTACT_EMAIL: ${CONTACT_EMAIL:-contact@bondiz.fr}
+      MAILER_FROM_NAME: ${MAILER_FROM_NAME:-Support Bondiz}
+      # Strapi via le Nginx du serveur (le nom host.docker.internal tombe sur le site par défaut)
+      STRAPI_URL: http://host.docker.internal
+      # Adresse de Strapi vue par le navigateur (photos) : https://app.bondiz.fr en production
+      STRAPI_PUBLIC_URL: ${STRAPI_PUBLIC_URL:?absent de .env.site}
+      # Secret partagé avec Strapi (même valeur que dans /opt/bondiz/.env)
+      BLOG_API_SECRET: ${BLOG_API_SECRET:?absent de .env.site}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - public-data:/app/public
+    depends_on:
+      database:
+        condition: service_healthy
+
+  database:
+    image: mariadb:11.4
+    restart: unless-stopped
+    environment:
+      MARIADB_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MARIADB_DATABASE: ${MYSQL_DATABASE}
+      MARIADB_USER: ${MYSQL_USER}
+      MARIADB_PASSWORD: ${MYSQL_PASSWORD}
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    volumes:
+      - mariadb-data:/var/lib/mysql
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+volumes:
+  mariadb-data:
+  public-data:

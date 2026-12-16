@@ -2,9 +2,10 @@ name: Build Images and Push Registry
 
 on:
   push:
-    branches: ["main"]
+    # develop → préprod, main → production (voir deploy.yaml)
+    branches: ["main", "develop"]
   pull_request:
-    branches: ["main"]
+    branches: ["main", "develop"]
 
 env:
   PUSH: ${{ github.event_name != 'pull_request' }}
@@ -40,7 +41,8 @@ jobs:
         with:
           images: ${{ env.REGISTRY }}/bondiz-landing
           tags: |
-            type=raw,value=latest
+            type=raw,value=latest,enable={{is_default_branch}}
+            type=raw,value=develop,enable=${{ github.ref == 'refs/heads/develop' }}
             type=sha,prefix=,format=short
 
       - name: Build and push landing image
@@ -59,7 +61,8 @@ jobs:
         with:
           images: ${{ env.REGISTRY }}/bondiz-blog
           tags: |
-            type=raw,value=latest
+            type=raw,value=latest,enable={{is_default_branch}}
+            type=raw,value=develop,enable=${{ github.ref == 'refs/heads/develop' }}
             type=sha,prefix=,format=short
 
       - name: Build and push blog PHP image
@@ -79,7 +82,8 @@ jobs:
         with:
           images: ${{ env.REGISTRY }}/bondiz-blog-nginx
           tags: |
-            type=raw,value=latest
+            type=raw,value=latest,enable={{is_default_branch}}
+            type=raw,value=develop,enable=${{ github.ref == 'refs/heads/develop' }}
             type=sha,prefix=,format=short
 
       - name: Build and push blog nginx image
